@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>PLUTO 6 — Dungeon Editor (Standalone)</title>
+  <link rel="stylesheet" href="dungeon_edition.css" />
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #070b12; color: #e2e8f0; overflow: hidden; }
+    #dungeonEditionOverlay { position: fixed !important; inset: 0 !important; display: flex !important; flex-direction: column; }
+    #pluto6DungeonEditionBtn, #pluto6DungeonEditionLauncherBtn { display: none !important; }
+    #deBootErr { padding: 20px; font-family: monospace; color: #fca5a5; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div id="deBootErr" style="display:none;"></div>
+  <script>
+    (function () {
+      const errBox = document.getElementById('deBootErr');
+      function showBootError(msg) {
+        if (!errBox) return;
+        errBox.style.display = 'block';
+        errBox.textContent = 'Erro ao iniciar Dungeon Editor:\n' + msg;
+      }
+      window.addEventListener('error', (ev) => {
+        showBootError((ev.message || 'Erro') + '\nArquivo: ' + (ev.filename || '') + ':' + (ev.lineno || '') + '\n' + (ev.error?.stack || ''));
+      });
+      window.addEventListener('unhandledrejection', (ev) => {
+        showBootError('Promise rejeitada: ' + (ev.reason?.stack || ev.reason || ev));
+      });
+    })();
+  </script>
+  <script src="../data/dungeon_themes.js"></script>
+  <script src="../data/valkaria_dungeons_ref.js"></script>
+  <script src="dungeon_edition_patterns.js"></script>
+  <script src="dungeon_edition_ui.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof window.PLUTO6_OPEN_DUNGEON_EDITION === 'function') {
+        window.PLUTO6_OPEN_DUNGEON_EDITION({ theme: 'aquatic_ruins', cols: 20, rows: 24 });
+      } else {
+        const errBox = document.getElementById('deBootErr');
+        if (errBox) {
+          errBox.style.display = 'block';
+          errBox.textContent = 'Falha ao carregar PLUTO6_OPEN_DUNGEON_EDITION. Verifique o console (F12).';
+        }
+      }
+    });
+  </script>
+</body>
+</html>
